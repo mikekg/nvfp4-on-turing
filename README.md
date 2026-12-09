@@ -1,11 +1,5 @@
 # NVFP4 on Turing
 
-> **`vllm028` application-test branch:** the notebook is reset to run upstream
-> vLLM 0.28.0 with Torch 2.13/CUDA 13 on a Colab T4. It has no captured result
-> yet, and checksum enforcement is intentionally deferred until after the run.
-> [Open the test notebook in Colab](https://colab.research.google.com/github/mikekg/nvfp4-on-turing/blob/vllm028/nvfp4-turing-t4-colab.ipynb).
-> The validated results described below are from the original `main` run.
-
 An NVFP4 checkpoint served on a Turing T4, in a Colab notebook.
 
 Turing is compute capability 7.5. It has no FP4 tensor cores, no FP8 tensor cores, and no BF16 —
@@ -29,7 +23,6 @@ checked, not so it can be deployed.
 | KV cache element | default, so `float16`; an 8-bit element converts in software here |
 | Sequence limit | 512, `max-num-batched-tokens` 512, `max-num-seqs` 1 |
 | Memory fraction | 0.88, tensor parallel size 1 |
-| Wheels | [`mgschwind/fleetwide-nvfp4-t4-wheelhouse`](https://huggingface.co/datasets/mgschwind/fleetwide-nvfp4-t4-wheelhouse), SHA256-pinned |
 
 ## Trying other checkpoints
 
@@ -39,7 +32,7 @@ vLLM can load will work. Two are commented there:
 - [`nvidia/NVIDIA-Nemotron-3-Nano-4B-NVFP4`](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-NVFP4),
   same architecture family, quicker on a T4
 - [`mgoin/Qwen3-0.6B-NVFP4`](https://huggingface.co/mgoin/Qwen3-0.6B-NVFP4), smaller still, and with
-  no recurrent layers it needs no mamba wheels
+  no recurrent layers
 
 `MODEL_QUANT` exists because a checkpoint may or may not declare its own quantization. The Nemotron
 checkpoints carry no `quantization_config`, so `modelopt_mixed` has to be named; the Qwen one is
@@ -48,7 +41,6 @@ compressed-tensors at `nvfp4-pack-quantized` and declares its own, so it takes `
 Nothing in the notebook is tuned to a particular checkpoint. What limits the choice is the T4's
 14.56 GiB and the free Colab session, not the format.
 
-Prebuilt wheels are used because building vLLM from source exceeds the free T4 allocation in Colab.
 The notebook starts the model download in the background and pins every version it installs, so a
 rerun either reproduces or fails loudly.
 
