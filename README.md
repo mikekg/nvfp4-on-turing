@@ -14,19 +14,19 @@ checked, not so it can be deployed.
 
 | | |
 |---|---|
-| Part | NVIDIA T4, compute capability 7.5, 16 GB card --- 14.56 GiB visible to vLLM in this run |
+| Part | NVIDIA T4, compute capability 7.5, 16 GB card --- 14.56 GiB visible to vLLM in the June run |
 | Checkpoint | [`nvidia/NVIDIA-Nemotron-Nano-9B-v2-NVFP4`](https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2-NVFP4) |
 | Quantization | `modelopt_mixed` |
 | Activation dtype | `float16` — Turing has no BF16 |
-| Attention backend | `TRITON_ATTN` |
-| Linear backend | `marlin` |
+| Attention backend | chosen by vLLM (not overridden) |
+| Linear backend | chosen by vLLM (not overridden) |
 | KV cache element | default, so `float16`; an 8-bit element converts in software here |
 | Sequence limit | 512, `max-num-batched-tokens` 512, `max-num-seqs` 1 |
 | Memory fraction | 0.88, tensor parallel size 1 |
 
 ## Trying other checkpoints
 
-The model is set in one place — the environment block in the second cell — and any NVFP4 checkpoint
+The model is set in one place — the environment block in the first code cell — and any NVFP4 checkpoint
 vLLM can load will work. Two are commented there:
 
 - [`nvidia/NVIDIA-Nemotron-3-Nano-4B-NVFP4`](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-NVFP4),
@@ -50,8 +50,9 @@ It shows that the format carries no hardware assumption: a checkpoint stored at 
 correctly on an architecture five generations older than the one that executes 4 bits natively. The
 sanity check asks for the capital of Austria and gets `Vienna`.
 
-In this run the weights peak at 7.38 GiB, leaving 3.04 GiB of KV cache, which the engine sizes at
-9,728 tokens.
+In the original June run, which used a custom vLLM build and forced `TRITON_ATTN` and `marlin`, the
+weights peaked at 7.38 GiB, leaving 3.04 GiB of KV cache, which the engine sized at 9,728 tokens.
+These figures have not been re-measured on vLLM 0.35.0.
 
 It shows nothing about performance. There is no load sweep, no matched pair, and no throughput
 measurement, and the settings — a 512-token limit, one sequence at a time — are chosen to fit a free
